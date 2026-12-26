@@ -1,0 +1,28 @@
+name: 0 Preflight
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/preflight.mjs, scripts/court.mjs, scripts/net.mjs, contracts/lastword_court.py]
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        network: [bradbury, clarke]
+    env:
+      LASTWORD_NETWORK: ${{ matrix.network }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run preflight

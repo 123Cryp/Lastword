@@ -9,6 +9,7 @@
     "compile": "node scripts/compile.mjs",
     "test:court": "python3 -m unittest discover -s tests -p 'test_*.py'",
     "test:evm": "node --test tests/evm/bridge.test.mjs",
+    "preflight": "node scripts/preflight.mjs",
     "deploy": "node scripts/deploy.mjs",
     "keeper": "node scripts/keeper.mjs",
     "prove": "node scripts/prove.mjs",
