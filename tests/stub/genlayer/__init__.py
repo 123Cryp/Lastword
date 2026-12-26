@@ -1,4 +1,5 @@
 """Offline stand-in for the parts of the GenVM v0.4 SDK that the court uses. Not a GenVM."""
+import inspect as _inspect
 import types as _t
 from . import types, storage
 
@@ -84,6 +85,12 @@ contract = _t.SimpleNamespace(Contract=_Contract)
 
 
 def _contract_interface(decl):
+    # The live v0.4 SDK refuses to load an interface whose parameters are not positional-only.
+    for part in (decl.View, decl.Write):
+        for name, fn in vars(part).items():
+            if not name.startswith("_"):
+                kinds = {p.kind for p in _inspect.signature(fn).parameters.values()}
+                assert kinds <= {_inspect.Parameter.POSITIONAL_ONLY}, name
     write_names = {n for n in vars(decl.Write) if not n.startswith("_")}
 
     class Sender:

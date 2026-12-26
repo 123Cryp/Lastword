@@ -55,7 +55,7 @@ npm run test:evm      # needs anvil from Foundry
 npm run verify        # after a deployment; needs no key
 ```
 
-Deployment and the live proof run from the Actions tab: **1 Deploy**, then **2 Prove**. Both save progress and continue if started again.
+**0 Preflight** checks the live network without a key or any spending. Deployment and the live proof run from the Actions tab: **1 Deploy**, then **2 Prove**. Both save progress and continue if started again.
 
 ## Limits
 

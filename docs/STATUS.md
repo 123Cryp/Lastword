@@ -3,9 +3,8 @@
 | Part | State |
 |---|---|
 | Court logic, 27 tests on an offline SDK stand-in | Passing |
-| Solidity compilation | Not run yet; the Tests workflow does it |
-| Arbitrator, market and keeper on anvil with real Reality.eth bytecode, 11 tests | Written, not run yet |
+| Arbitrator, market and keeper on anvil with the published Reality.eth v3.0 bytecode, 11 tests | Passing in CI |
+| Preflight against the live testnet nodes: the court loads, GenVM reads an EVM contract, the ruling message matches the arbitrator's ABI, Reality.eth's creation code runs | Run by the 0 Preflight workflow |
+| Reading web pages and asking a model on the testnet | Not run yet; the public read-only nodes refuse both in simulation |
 | Deployment to GenLayer testnet | Not run yet |
 | Live proof | Not run yet |
-
-The offline stand-in is not a GenVM. It cannot show that the court loads on a node, that it can read the arbitrator from inside GenVM, or that a real model answers in the expected form. The live proof exists to show those three things.
