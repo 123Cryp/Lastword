@@ -1,0 +1,23 @@
+{
+  "name": "lastword",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "compile": "node scripts/compile.mjs",
+    "test:court": "python3 -m unittest discover -s tests -p 'test_*.py'",
+    "test:evm": "node --test tests/evm/bridge.test.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "keeper": "node scripts/keeper.mjs",
+    "prove": "node scripts/prove.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@reality.eth/contracts": "3.2.35",
+    "genlayer-js": "2.2.0",
+    "solc": "0.8.28",
+    "viem": "^2.29.0"
+  }
+}

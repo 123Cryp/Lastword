@@ -1,0 +1,39 @@
+name: Keeper
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lastword-wallet
+  cancel-in-progress: false
+
+jobs:
+  keeper:
+    # Starts only after the repository variable KEEPER_ENABLED is set to true.
+    if: vars.KEEPER_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LASTWORD_NETWORK: ${{ vars.LASTWORD_NETWORK || 'bradbury' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/cache@v4
+        with:
+          path: build
+          key: keeper-${{ github.run_id }}
+          restore-keys: keeper-
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run keeper
+        env:
+          LASTWORD_PRIVATE_KEY: ${{ secrets.LASTWORD_PRIVATE_KEY }}
+          LEADER_TIME_UNITS: ${{ vars.LEADER_TIME_UNITS }}
+          VALIDATOR_TIME_UNITS: ${{ vars.VALIDATOR_TIME_UNITS }}
+          KEEPER_MINUTES: "10"

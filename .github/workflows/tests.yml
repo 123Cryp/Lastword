@@ -1,0 +1,32 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Court logic
+        run: npm run test:court
+      - name: Compile
+        run: npm run compile
+      - name: Scripts import cleanly
+        run: node -e "import('./scripts/court.mjs').then(() => console.log('ok'))"
+      - name: Arbitrator, market and keeper against real Reality.eth
+        run: npm run test:evm
