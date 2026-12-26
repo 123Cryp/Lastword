@@ -2,7 +2,7 @@
 
 Reviewed commit: `083908b7`. This was a self-review with an AI assistant, not an independent audit.
 
-Method: assume each safety claim in the README is false and try to break it. A finding counts only with a failing test or a line in the Reality.eth v3.0 source that proves it. Every fix has a regression test. The Solidity tests had not been compiled or run when this was written; see STATUS.md for their current state.
+Method: assume each safety claim in the README is false and try to break it. A finding counts only with a failing test or a line in the Reality.eth v3.0 source that proves it. Every fix has a regression test. All of them pass in CI at commit `25b549f`.
 
 ## Findings
 
