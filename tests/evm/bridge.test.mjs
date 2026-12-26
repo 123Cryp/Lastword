@@ -167,6 +167,48 @@ test("a silent court costs the requester nothing", async () => {
   assert.equal((await caseOf(id)).state, 3);
 });
 
+test("an honest requester can try again after a failed round, at the same bond", async () => {
+  const id = await ask();
+  await run(liar, reality, "submitAnswer", [id, NO, 0n], BOND);
+  await run(liar, arbitrator, "requestArbitration", [id, 0n], FEE);
+  await rule(id, false, 0n);
+  await run(stranger, arbitrator, "release", [id]);
+  await run(honest, arbitrator, "requestArbitration", [id, 0n], FEE);
+  await rule(id, true, 1n, 2n);
+  await run(stranger, arbitrator, "execute", [id, zeroHash, NO, liar.account.address]);
+  assert.equal(await read(reality, "resultFor", [id]), YES);
+});
+
+test("a question cannot be frozen forever at one bond", async () => {
+  const id = await dispute();
+  for (let round = 1; round <= 3; round++) {
+    assert.equal((await caseOf(id)).round, round);
+    await pass(86_402);
+    await run(stranger, arbitrator, "cancelTimedOut", [id]);
+    if (round < 3) await run(liar, arbitrator, "requestArbitration", [id, 0n], FEE);
+  }
+  await refuses(run(liar, arbitrator, "requestArbitration", [id, 0n], FEE), "NoNewBond");
+  await run(honest, reality, "submitAnswer", [id, YES, 0n], BOND * 2n);
+  await run(honest, arbitrator, "requestArbitration", [id, 0n], FEE);
+  assert.equal((await caseOf(id)).round, 4);
+  assert.equal(await read(arbitrator, "requestsAtBond", [id]), 1n);
+});
+
+test("a market creator cannot choose terms that trap or rob stakers", async () => {
+  const now = (await pub.getBlock()).timestamp;
+  const make = (change) => {
+    const m = { text: TEXT, closesAt: now + 1000n, timeout: 3600, minBond: 1n, ...change };
+    return run(liar, market, "create", [m.text, m.closesAt, m.timeout, m.minBond]);
+  };
+  await refuses(make({ timeout: 1 }), "BAD_TIMEOUT");
+  await refuses(make({ timeout: 8 * 86_400 }), "BAD_TIMEOUT");
+  await refuses(make({ minBond: 2n ** 255n }), "BAD_BOND");
+  await refuses(make({ closesAt: now + 400n * 86_400n }), "BAD_CLOSE");
+  await refuses(make({ text: "x".repeat(4097) }), "TEXT_TOO_LONG");
+  await make({});
+  assert.equal(await read(market, "count"), 1n);
+});
+
 test("a ruling that arrived cannot be timed out", async () => {
   const id = await dispute();
   await rule(id, true, 1n);

@@ -28,6 +28,8 @@ interface IRealityETH {
 
     function getContentHash(bytes32 question_id) external view returns (bytes32);
 
+    function getBond(bytes32 question_id) external view returns (uint256);
+
     function isFinalized(bytes32 question_id) external view returns (bool);
 
     function resultFor(bytes32 question_id) external view returns (bytes32);

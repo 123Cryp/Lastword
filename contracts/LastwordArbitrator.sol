@@ -21,6 +21,7 @@ contract LastwordArbitrator {
     }
 
     uint256 public constant MAX_TEXT_BYTES = 4096;
+    uint256 public constant MAX_REQUESTS_PER_BOND = 3;
 
     IRealityETH public immutable reality;
     address public immutable deployer;
@@ -32,6 +33,8 @@ contract LastwordArbitrator {
     mapping(bytes32 => Case) private cases;
     mapping(bytes32 => string) private texts;
     mapping(bytes32 => uint256) private templates;
+    mapping(bytes32 => uint256) public bondAtRequest;
+    mapping(bytes32 => uint256) public requestsAtBond;
     mapping(address => uint256) public credits;
     uint256 public totalHeld;
 
@@ -52,6 +55,7 @@ contract LastwordArbitrator {
     error BadConfig();
     error FeeTooLow();
     error WrongState();
+    error NoNewBond();
     error TextMismatch();
     error TextTooLong();
     error TooEarly();
@@ -91,6 +95,15 @@ contract LastwordArbitrator {
         if (msg.value < disputeFee) revert FeeTooLow();
         Case storage c = cases[questionId];
         if (c.state == State.Requested || c.state == State.Ruled) revert WrongState();
+        // Repeats at one bond are limited, or one account could freeze a question forever by requesting again.
+        // More than one is allowed, or a liar could use up the only request while a source is down.
+        uint256 bond = reality.getBond(questionId);
+        if (bond > bondAtRequest[questionId]) {
+            bondAtRequest[questionId] = bond;
+            requestsAtBond[questionId] = 0;
+        }
+        if (requestsAtBond[questionId] >= MAX_REQUESTS_PER_BOND) revert NoNewBond();
+        requestsAtBond[questionId] += 1;
 
         c.state = State.Requested;
         c.resolved = false;

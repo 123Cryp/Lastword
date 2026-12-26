@@ -29,10 +29,11 @@ The keeper in `solver/` does steps 2 to 5 without help. The dispute fee pays who
 ## Rules for questions
 
 - Yes/no (template 0) or single choice (template 2).
-- The text must name 2 to 4 `https://` sources from at least two separate domains. GitHub and its mirrors count as one.
+- The text must name 2 to 4 `https://` sources from at least two separate domains. GitHub and its mirrors count as one, and so does each free hosting platform such as `vercel.app`.
 - Two domains must support the same answer with exact quotes, and no source may contradict it.
 - Otherwise the ruling is unresolved, the question reopens and bonding continues. The fee is not returned, since the work was done.
 - If no ruling arrives within the ruling window, anyone can cancel and the requester gets the fee back.
+- A question can go to the court three times at the same bond. After that someone has to raise the bond first.
 
 ## Contracts
 
@@ -61,7 +62,10 @@ npm run verify        # after a deployment; needs no key
 
 - A named page can change after the question is asked. The hash fixes the address, not the content.
 - Domain separation is a rule of thumb. Two domains can have one owner, so read a question's sources before bonding.
+- Only the first 14,000 characters of each page are read.
 - `setCourt` works once. Until it is called the arbitrator accepts no disputes.
+- If all three requests at one bond fail, for example during a long outage of a source, going on needs a higher bond.
 - Testnet software, not audited.
+- Testnet software, not audited. An internal review is in [docs/REVIEW.md](docs/REVIEW.md).
 
 MIT licensed. Reality.eth is a separate project and is not affiliated with Lastword.

@@ -16,6 +16,13 @@ contract LastwordMarket {
         uint256[2] pool;
     }
 
+    // The creator is not trusted: a tiny timeout would finalize a lie at once, a huge bond would block every answer.
+    uint32 public constant MIN_TIMEOUT = 1 hours;
+    uint32 public constant MAX_TIMEOUT = 7 days;
+    uint256 public constant MAX_MIN_BOND = 1 ether;
+    uint256 public constant MAX_DURATION = 365 days;
+    uint256 public constant MAX_TEXT_BYTES = 4096;
+
     IRealityETH public immutable reality;
     address public immutable arbitrator;
     Market[] private markets;
@@ -35,7 +42,10 @@ contract LastwordMarket {
         external
         returns (uint256 id)
     {
-        require(closesAt > block.timestamp && closesAt <= type(uint32).max, "BAD_CLOSE");
+        require(closesAt > block.timestamp && closesAt <= block.timestamp + MAX_DURATION, "BAD_CLOSE");
+        require(timeout >= MIN_TIMEOUT && timeout <= MAX_TIMEOUT, "BAD_TIMEOUT");
+        require(minBond <= MAX_MIN_BOND, "BAD_BOND");
+        require(bytes(question).length <= MAX_TEXT_BYTES, "TEXT_TOO_LONG");
         id = markets.length;
         // Answers open when staking closes, so nobody can stake on a known result.
         bytes32 questionId =
